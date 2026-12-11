@@ -1,2 +1,2 @@
-# vatos_AI_Office
+# vatos-ai-office
 VATOS AI OFFICE REPO
