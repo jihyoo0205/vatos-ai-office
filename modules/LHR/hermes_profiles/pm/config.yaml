@@ -1,0 +1,100 @@
+_config_version: 59
+plugins:
+  enabled: []
+  disabled: []
+_default_plugins_installed:
+  - google
+  - hermes-mobile-app-connector
+  - qqbot
+  - weixin
+security:
+  allow_lazy_installs: false
+agent:
+  disabled_toolsets:
+    - web
+    - browser
+    - code_execution
+    - vision
+    - video
+    - image_gen
+    - video_gen
+    - x_search
+    - tts
+    - stt
+    - skills
+    - memory
+    - session_search
+    - connections
+    - clarify
+    - delegation
+    - cronjob
+    - computer_use
+    - a2a
+    - mobile_device
+    - file
+    - terminal
+platform_toolsets:
+  cli:
+    - kanban
+    - todo
+  api_server:
+    - kanban
+    - todo
+known_plugin_toolsets:
+  cli:
+    - a2a
+  api_server:
+    - a2a
+known_builtin_toolsets:
+  cli:
+    - browser
+    - clarify
+    - code_execution
+    - computer_use
+    - connections
+    - context_engine
+    - cronjob
+    - delegation
+    - discord
+    - discord_admin
+    - file
+    - image_gen
+    - kanban
+    - memory
+    - session_search
+    - skills
+    - stt
+    - terminal
+    - todo
+    - tts
+    - video
+    - video_gen
+    - vision
+    - web
+    - x_search
+  api_server:
+    - browser
+    - clarify
+    - code_execution
+    - computer_use
+    - connections
+    - context_engine
+    - cronjob
+    - delegation
+    - discord
+    - discord_admin
+    - file
+    - image_gen
+    - kanban
+    - memory
+    - session_search
+    - skills
+    - stt
+    - terminal
+    - todo
+    - tts
+    - video
+    - video_gen
+    - vision
+    - web
+    - x_search

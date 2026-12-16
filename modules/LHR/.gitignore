@@ -1,0 +1,7 @@
+.env
+hermes_profiles/*
+!hermes_profiles/*/
+hermes_profiles/*/*
+!hermes_profiles/*/config.yaml
+!hermes_profiles/*/SOUL.md
+!hermes_profiles/*/profile.yaml
