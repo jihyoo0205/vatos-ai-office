@@ -60,6 +60,7 @@ Hermes에 어떤 값을 왜 넣었는지, 무엇을 시험한 뒤 정할지 기�
 | `approvals.mode` | `manual` | `smart` | 4개 | 적용 |
 | `auxiliary.title_generation.enabled` | `false` | `true` | 4개 | 적용 |
 | `auxiliary.background_review.enabled` | `false` | `true` | 4개 | 적용 |
+| `telemetry.shared_metrics` | `enabled: false`, `send: false` | 처음 대화할 때 물어봄 | 4개 | 적용 |
 | `display.show_reasoning` | `false` | `true` | pm | 적용 |
 | `display.language` | `ko` | `en` | pm | 적용 |
 | 대화 압축 (pm, coder, analyst) | 설정하지 않음 = 각자의 메인 모델이 압축 | `auto` (메인 모델) | 3개 | 적용 |
@@ -73,6 +74,7 @@ Hermes에 어떤 값을 왜 넣었는지, 무엇을 시험한 뒤 정할지 기�
 
 ### 1.6 Mac 폴더 연결과 패키지
 
+- Mac에서 Hermes가 설정을 저장하면 연결된 저장소의 `config.yaml`도 바뀌어 `git pull`이 멈춘다. 설정은 노트북에서 바꾸고, Mac에서는 `git status`로 바뀐 내용이 없는지 먼저 확인한다.
 - `~/.hermes/profiles/<프로필>/`은 **실제 폴더**로 만들고, `config.yaml`, `SOUL.md`, `profile.yaml`만 저장소 파일로 연결(심볼릭 링크)한다. 저장소에서 pull하면 설정이 바뀐다.
 - 프로필 폴더를 통째로 연결하면 안 된다. Hermes가 프로필마다 별도 설치로 여겨 실행 환경과 작업 게시판이 갈라진다.
 - `.env`에는 `GATEWAY_API_KEY` 한 줄만 두고 권한을 `600`으로 한다.
@@ -192,3 +194,4 @@ tester는 `tests/`, analyst는 `analysis/`에만 쓰게 하는 제한은 아직 
 | 2026-12-23 | pm, coder, analyst | 대화 압축을 Qwen에서 각자의 메인 모델로 변경 |
 | 2026-12-23 | pm | `SOUL.md`에 설계 카드 지시문 작성 (시험 중) |
 | 2026-12-23 | pm | 대화창의 생각 과정 숨김, 안내문 한글 표시 |
+| 2026-12-23 | 4개 | 사용 통계 전송 거부 |

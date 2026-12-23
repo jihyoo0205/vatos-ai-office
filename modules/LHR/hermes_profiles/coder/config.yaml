@@ -40,3 +40,8 @@ auxiliary:
     enabled: false
   background_review:
     enabled: false
+telemetry:
+  shared_metrics:
+    enabled: false
+    send: false
+    offer_version: 2

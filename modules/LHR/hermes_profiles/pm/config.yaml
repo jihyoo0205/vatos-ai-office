@@ -121,3 +121,8 @@ auxiliary:
 display:
   show_reasoning: false
   language: ko
+telemetry:
+  shared_metrics:
+    enabled: false
+    send: false
+    offer_version: 2

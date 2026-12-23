@@ -43,3 +43,8 @@ auxiliary:
     provider: office-gateway
     model: qwen4:35b-a3b
     context_length: 65536
+telemetry:
+  shared_metrics:
+    enabled: false
+    send: false
+    offer_version: 2
