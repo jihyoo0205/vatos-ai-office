@@ -101,7 +101,7 @@ known_builtin_toolsets:
     - x_search
 kanban:
   dispatch_interval_seconds: 5
-  max_in_progress: 3
+  max_in_progress: 6
   auto_decompose: false
 providers:
   office-gateway:
@@ -121,6 +121,7 @@ auxiliary:
 display:
   show_reasoning: false
   language: ko
+  final_response_markdown: raw
 telemetry:
   shared_metrics:
     enabled: false
