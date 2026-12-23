@@ -26,7 +26,7 @@ Hermes에 어떤 값을 왜 넣었는지, 무엇을 시험한 뒤 정할지 기�
 | tester | `file`, `terminal` | 적용 |
 | analyst | `file`, `terminal` | 적용 |
 
-- `terminal`의 실행 위치(Docker)는 아직 정하지 않았다. 정하기 전에는 tester·analyst의 명령이 Mac에서 직접 실행될 수 있다.
+- tester·analyst의 명령은 **Docker 안에서** 실행한다 (1.7). coder와 pm은 명령을 실행하는 도구가 없다.
 - 워커(coder, tester, analyst)는 카드를 받아 실행될 때 Kanban 도구를 자동으로 받는다.
 - pm의 기본 플러그인 4개(google, hermes-mobile-app-connector, qqbot, weixin)는 쓰지 않아 껐다. (적용)
 
@@ -84,6 +84,23 @@ Hermes에 어떤 값을 왜 넣었는지, 무엇을 시험한 뒤 정할지 기�
 - 프로필 폴더를 통째로 연결하면 안 된다. Hermes가 프로필마다 별도 설치로 여겨 실행 환경과 작업 게시판이 갈라진다.
 - `.env`에는 `GATEWAY_API_KEY` 한 줄만 두고 권한을 `600`으로 한다.
 - 자동 설치를 껐으므로 Claude용 패키지는 `hermes pm install --extra anthropic`으로 직접 설치한다.
+
+### 1.7 명령 실행 환경 (tester, analyst)
+
+이미지는 `modules/LHR/docker/test-runtime/`의 파일로 만든다. **시험용 임시 이미지**이며, 팀 실행 이미지(WBS 4.2-a, 유지혜)가 나오면 `docker_image`를 바꾸고 다시 시험한다.
+
+| 설정 (`terminal.*`) | 값 | 기본값 | 이유 |
+|---|---|---|---|
+| `backend` | `docker` | `local` | AI가 만든 코드를 공용 Mac에서 직접 실행하지 않음 |
+| `docker_image` | `lhr-test-runtime:0.1` | Hermes 기본 이미지 | Python 3.12와 기획서 3.7의 패키지 6개만 포함 |
+| `docker_mount_cwd_to_workspace` | `true` | `false` | 카드의 작업 폴더만 `/workspace`에 연결. 워커를 켤 때 Hermes가 그 폴더를 넘겨줌 (소스 확인) |
+| `docker_run_as_host_user` | `true` | `false` | 만든 파일의 소유자를 Mac 사용자로 유지 |
+| `docker_network` | `false` | `true` | 네트워크를 끊음. 단위 테스트는 실제 LLM을 부르지 않음 |
+| `container_persistent` | `false` | `true` | 실행마다 새 컨테이너. 이전 실행의 영향을 받지 않음 |
+| `container_cpu`, `container_memory` | `2`, `2048`MB | `1`, `5120`MB | 6개가 동시에 실행될 때의 Mac 메모리를 고려한 시작값 |
+
+- tester·analyst와 직접 대화하면 **명령을 실행한 폴더가 연결된다.** 저장소 폴더가 아니라 시험 폴더로 이동한 뒤 실행한다.
+- 네트워크가 끊겨 있어 실제 LLM을 부르는 평가 세트는 실행할 수 없다. 팀 이미지와 네트워크 제한(WBS 4.2-b) 이후에 한다.
 
 ## 2. Hermes 자동 동작과 방침
 
@@ -225,3 +242,4 @@ coder는 "사람 한 명"보다 "프로그램 하나"에 가깝다. 프로그램
 | 2026-12-23 | 작업 카드 | 길이 기준(안): 경고 2KB → 5,000자, 거부 8,000자 유지. office-guard(WBS 3.3)에서 구현 |
 | 2026-12-23 | coder, tester, analyst | `SOUL.md`에 워커 지시문 작성 (시험 전). Hermes 자동 안내와 달리 카드 생성과 검토 요청을 금지하고, 테스트 실패는 완료가 아니라 `blocked`로 끝냄 |
 | 2026-12-23 | analyst, pm | analyst가 coder·tester의 카드를 먼저 읽고 분석. pm은 분석 카드에 관련 카드 ID를 적음. 읽기는 Hermes가 기본으로 허용하고, 다른 카드의 완료 처리는 막음 (노트북 임시 게시판에서 확인) |
+| 2026-12-23 | tester, analyst | 명령 실행을 Docker로 변경, 시험용 이미지 파일 추가 (Mac 확인 전) |

@@ -44,3 +44,12 @@ telemetry:
     enabled: false
     send: false
     offer_version: 2
+terminal:
+  backend: docker
+  docker_image: lhr-test-runtime:0.1
+  docker_mount_cwd_to_workspace: true
+  docker_run_as_host_user: true
+  docker_network: false
+  container_persistent: false
+  container_cpu: 2
+  container_memory: 2048
