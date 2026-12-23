@@ -32,6 +32,9 @@ providers:
 model:
   provider: office-gateway
   default: gpt-6.2-sol
+command_allowlist:
+  - script execution via -e/-c flag
+  - script execution via heredoc
 approvals:
   mode: manual
 auxiliary:
@@ -50,6 +53,7 @@ terminal:
   docker_mount_cwd_to_workspace: true
   docker_run_as_host_user: true
   docker_network: false
-  container_persistent: false
+  container_persistent: true
+  docker_persist_across_processes: false
   container_cpu: 2
   container_memory: 2048

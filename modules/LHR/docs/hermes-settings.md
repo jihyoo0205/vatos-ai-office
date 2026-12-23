@@ -96,10 +96,15 @@ Hermes에 어떤 값을 왜 넣었는지, 무엇을 시험한 뒤 정할지 기�
 | `docker_mount_cwd_to_workspace` | `true` | `false` | 카드의 작업 폴더만 `/workspace`에 연결. 워커를 켤 때 Hermes가 그 폴더를 넘겨줌 (소스 확인) |
 | `docker_run_as_host_user` | `true` | `false` | 만든 파일의 소유자를 Mac 사용자로 유지 |
 | `docker_network` | `false` | `true` | 네트워크를 끊음. 단위 테스트는 실제 LLM을 부르지 않음 |
-| `container_persistent` | `false` | `true` | 실행마다 새 컨테이너. 이전 실행의 영향을 받지 않음 |
+| `container_persistent` | `true` | `true` | `false`면 Hermes에 등록된 폴더만 연결되는데, 카드 작업은 폴더를 등록하지 않아 빈 `/workspace`를 받음 (소스와 노트북 시험으로 확인) |
+| `docker_persist_across_processes` | `false` | `true` | 카드가 끝나면 컨테이너를 삭제. 다음 카드는 새 컨테이너에서 시작 |
+| `command_allowlist` (최상위 설정) | `python -c` 형식, heredoc 형식 | 없음 | 워커는 승인해 줄 사람이 없어 이 형식이 자동으로 차단됨. tester·analyst가 짧은 확인 코드를 실행하도록 허용 |
 | `container_cpu`, `container_memory` | `2`, `2048`MB | `1`, `5120`MB | 6개가 동시에 실행될 때의 Mac 메모리를 고려한 시작값 |
 
 - tester·analyst와 직접 대화하면 **명령을 실행한 폴더가 연결된다.** 저장소 폴더가 아니라 시험 폴더로 이동한 뒤 실행한다.
+- 허용한 두 형식 안의 코드는 Hermes가 검사하지 않는다. 그 코드가 `/workspace`에 연결된 작업 폴더의 파일을 지울 수 있다. `rm -rf`를 직접 실행하는 명령은 계속 차단된다.
+- 컨테이너의 `/root`는 같은 프로필끼리 함께 쓰고, 카드가 끝나도 남는다. 결과물은 `/workspace`에만 둔다.
+- 작업 폴더가 Hermes 폴더(`~/.hermes`) 안이거나 홈 폴더 자체이면 Hermes가 연결을 거부하고 빈 폴더를 준다. 작업 폴더는 그 밖에 둔다.
 - 네트워크가 끊겨 있어 실제 LLM을 부르는 평가 세트는 실행할 수 없다. 팀 이미지와 네트워크 제한(WBS 4.2-b) 이후에 한다.
 
 ## 2. Hermes 자동 동작과 방침
@@ -244,3 +249,5 @@ coder는 "사람 한 명"보다 "프로그램 하나"에 가깝다. 프로그램
 | 2026-12-23 | analyst, pm | analyst가 coder·tester의 카드를 먼저 읽고 분석. pm은 분석 카드에 관련 카드 ID를 적음. 읽기는 Hermes가 기본으로 허용하고, 다른 카드의 완료 처리는 막음 (노트북 임시 게시판에서 확인) |
 | 2026-12-23 | tester, analyst | 명령 실행을 Docker로 변경, 시험용 이미지 파일 추가 (Mac 확인 전) |
 | 2026-12-23 | pm | 관계없는 모듈은 여러 coder가 동시에 구현하도록 규칙 추가. 카드 시험에서 공통 예외를 `reader.py`에 두어 구현 4장이 한 줄로 이어졌기 때문 (재시험 전) |
+| 2026-12-23 | tester, analyst | 카드 작업에 작업 폴더가 연결되지 않던 문제 수정 (`container_persistent: true`, `docker_persist_across_processes: false`). `python -c`와 heredoc 실행 허용 (Mac 확인 전) |
+| 2026-12-23 | coder | `SOUL.md`: 실행하지 못한 확인 명령을 카드 요약에 적도록 추가 |
