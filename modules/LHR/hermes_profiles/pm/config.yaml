@@ -118,3 +118,6 @@ auxiliary:
     enabled: false
   background_review:
     enabled: false
+display:
+  show_reasoning: false
+  language: ko
