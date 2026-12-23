@@ -98,3 +98,15 @@ known_builtin_toolsets:
     - vision
     - web
     - x_search
+kanban:
+  dispatch_interval_seconds: 5
+  max_in_progress: 3
+  auto_decompose: false
+providers:
+  office-gateway:
+    api: http://127.0.0.1:8765/anthropic
+    transport: anthropic_messages
+    key_env: GATEWAY_API_KEY
+model:
+  provider: office-gateway
+  default: claude-opus-5-5

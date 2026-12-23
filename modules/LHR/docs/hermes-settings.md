@@ -1,6 +1,6 @@
 # Hermes 설정 현황과 결정 기록
 
-담당: 이향리 (오케스트레이션) / 최종 수정: 2026-12-15 / 기준 버전: Hermes Agent v1.0.4
+담당: 이향리 (오케스트레이션) / 최종 수정: 2026-12-23 / 기준 버전: Hermes Agent v1.0.4
 
 Hermes에 어떤 값을 왜 넣었는지, 무엇을 시험한 뒤 정할지 기록한다.
 실제 값은 `modules/LHR/hermes_profiles/<프로필>/config.yaml`이 기준이며, 설정을 바꾸면 이 문서도 함께 고친다.
@@ -14,18 +14,19 @@ Hermes에 어떤 값을 왜 넣었는지, 무엇을 시험한 뒤 정할지 기�
 | 설정 | 값 | 기본값 | 이유 | 상태 |
 |---|---|---|---|---|
 | `security.allow_lazy_installs` | `false` | `true` | 플러그인·패키지가 자동으로 설치되지 않게 함 | 적용 |
-| `agent.disabled_toolsets` | 1.2 참고 | 없음 | 역할에 필요한 도구만 남김 | pm 적용, 나머지 예정 |
-| `providers.office-gateway` | 1.4 참고 | 없음 | 모든 모델 호출을 LLM 게이트웨이로 보냄 | 예정 |
+| `agent.disabled_toolsets` | 1.2 참고 | 없음 | 역할에 필요한 도구만 남김 | 적용 |
+| `providers.office-gateway` | 1.4 참고 | 없음 | 모든 모델 호출을 LLM 게이트웨이로 보냄 | 적용 |
 
 ### 1.2 프로필별 도구
 
 | 프로필 | 남긴 도구 | 상태 |
 |---|---|---|
 | pm | `kanban`, `todo` (터미널, API 실행 모두) | 적용 |
-| coder | `file` | 예정 |
-| tester | `file`, `terminal` | 예정 |
-| analyst | `file`, `terminal` | 예정 |
+| coder | `file` | 적용 |
+| tester | `file`, `terminal` | 적용 |
+| analyst | `file`, `terminal` | 적용 |
 
+- `terminal`의 실행 위치(Docker)는 아직 정하지 않았다. 정하기 전에는 tester·analyst의 명령이 Mac에서 직접 실행될 수 있다.
 - 워커(coder, tester, analyst)는 카드를 받아 실행될 때 Kanban 도구를 자동으로 받는다.
 - pm의 기본 플러그인 4개(google, hermes-mobile-app-connector, qqbot, weixin)는 쓰지 않아 껐다. (적용)
 
@@ -33,20 +34,20 @@ Hermes에 어떤 값을 왜 넣었는지, 무엇을 시험한 뒤 정할지 기�
 
 | 설정 | 값 | 기본값 | 이유 | 상태 |
 |---|---|---|---|---|
-| `kanban.dispatch_interval_seconds` | `5` | `60` | 카드 생성 후 10초 안에 워커 시작 (K1) | 예정 |
-| `kanban.max_in_progress` | `3` | 없음 (Mac에서는 무제한) | 동시에 실행하는 카드 수. 시작값이며 시험 후 조정 | 예정 |
-| `kanban.auto_decompose` | `false` | `true` | 작업 분해는 pm이 하고 사람이 설계를 확인함 | 예정 |
+| `kanban.dispatch_interval_seconds` | `5` | `60` | 카드 생성 후 10초 안에 워커 시작 (K1) | 적용 |
+| `kanban.max_in_progress` | `3` | 없음 (Mac에서는 무제한) | 동시에 실행하는 카드 수. 시작값이며 시험 후 조정 | 적용 |
+| `kanban.auto_decompose` | `false` | `true` | 작업 분해는 pm이 하고 사람이 설계를 확인함 | 적용 |
 | 카드별 `max_runtime_seconds` | `1800` (30분) | 없음 | 전체 설정이 아니라 카드를 만들 때 지정. pm 지시문에서 다룸 | 예정 |
-| 워커 `agent.max_turns` | coder 60, tester 40, analyst 30 | 없음 (무제한) | 한 작업에서 모델을 부르는 횟수 한도. 각 워커 프로필에 넣음 | 예정 |
+| 워커 `agent.max_turns` | coder 60, tester 40, analyst 30 | 없음 (무제한) | 한 작업에서 모델을 부르는 횟수 한도. 각 워커 프로필에 넣음 | 적용 |
 
 ### 1.4 모델 연결
 
 | 프로필 | 주소 | `transport` | 모델 | 상태 |
 |---|---|---|---|---|
-| pm | `http://127.0.0.1:8765/anthropic` | `anthropic_messages` | `claude-opus-5-5` | 예정 |
-| coder | `http://127.0.0.1:8765/anthropic` | `anthropic_messages` | `claude-sonnet-5-5` | 예정 |
-| tester | `http://127.0.0.1:8765/qwen/v1` | `chat_completions` | `qwen4:35b-a3b` | 예정 |
-| analyst | `http://127.0.0.1:8765/openai/v1` | `codex_responses` | `gpt-6.2-sol` | 예정 |
+| pm | `http://127.0.0.1:8765/anthropic` | `anthropic_messages` | `claude-opus-5-5` | 적용 |
+| coder | `http://127.0.0.1:8765/anthropic` | `anthropic_messages` | `claude-sonnet-5-5` | 적용 |
+| tester | `http://127.0.0.1:8765/qwen/v1` | `chat_completions` | `qwen4:35b-a3b` | 적용 |
+| analyst | `http://127.0.0.1:8765/openai/v1` | `codex_responses` | `gpt-6.2-sol` | 적용 |
 
 - 키는 `key_env: GATEWAY_API_KEY`로 **이름만** 적는다. 값은 Mac에만 두고 Git에 올리지 않는다.
 - `provider: custom`을 쓰면 analyst의 `codex_responses`가 무시되고 `chat_completions`로 호출된다. 그래서 4개 모두 이름 있는 접속(`office-gateway`)으로 등록한다. (2026-12-15 노트북에서 확인)
@@ -79,3 +80,4 @@ Mac에서 pm → 카드 1건 → 워커 완료를 시험할 때(WBS 2.2) 함께 
 | 날짜 | 내용 |
 |---|---|
 | 2026-12-15 | 문서 작성. pm 도구 설정과 플러그인 끄기 반영 |
+| 2026-12-23 | Kanban 운영 설정, 워커 도구·턴 수, 4개 프로필의 게이트웨이·모델 연결 반영 |
