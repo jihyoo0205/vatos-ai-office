@@ -18,7 +18,8 @@ def log(*a): print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 def run(cmd, timeout=120, **kw):
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, **kw)
+        # stdin을 물려주지 않는다: 터미널이 닫히면 이후의 모든 명령이 실패한다
+        r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, **kw)
         return r.returncode, r.stdout, r.stderr
     except subprocess.TimeoutExpired:
         return 124, "", "시간 초과"
@@ -95,6 +96,13 @@ def pytest(work):   # AI의 보고와 별도로 직접 테스트한다
 def new_card(work, title, who, body):
     return json.loads(kb("create", title, "--assignee", who, "--workspace", f"dir:{work}", "--body", body, "--max-runtime", "30m", "--json"))["id"]
 
+def resume(folder):   # 앞선 실행이 중간에 멈췄으면 카드를 새로 만들지 않고 이어서 한다
+    work = os.path.join(LHR, folder); old = [c for c in cards() if at(c, work)]
+    planned = any(c["created_by"] != "user" for c in old)   # pm이 이미 처리한 실패는 다시 깨우지 않는다
+    seen = [c["id"] for c in old if c["status"] == "blocked" and (planned or "3" not in c["title"])]
+    if old: log("이어서 실행:", ", ".join(f"{c['title']}={c['status']}" for c in old))
+    return work, bool(old), seen
+
 def seed(folder, module, code, test):
     work = os.path.join(LHR, folder); os.makedirs(os.path.join(work, "tests"), exist_ok=True)
     for p, t in ((f"{module}.py", code), (f"tests/test_{module}.py", test)):
@@ -112,14 +120,24 @@ BODY = """목적: {m} 모듈의 테스트 실행
 검증 유형: exact"""
 
 def fail_a():
+    w, old, seen = resume("fail-a")
+    cap = {"coder": 2 if FULL else 1, "tester": 4, "analyst": 0, "pm": 2 if FULL else 1}
+    if old:
+        phase("실패 시험 A (이어서)", w, cap, seen=seen)
+        return w
     spec = "average(nums)는 숫자 목록의 평균을 돌려준다. 빈 목록이면 ValueError."
     w = seed("fail-a", "average", 'def average(nums):\n    if not nums:\n        raise ValueError("empty")\n    return sum(nums) / (len(nums) + 1)\n',
              'import pytest\nfrom average import average\n\ndef test_average():\n    assert average([2, 4, 6]) == 4\n\ndef test_empty():\n    with pytest.raises(ValueError):\n        average([])\n')
     new_card(w, "[average] 테스트 실행", "tester", BODY.format(m="average", spec=spec, tried="없음"))
-    phase("실패 시험 A: 1번째 실패 → coder 수정 → 재시험", w, {"coder": 2 if FULL else 1, "tester": 4, "analyst": 0, "pm": 2 if FULL else 1})
+    phase("실패 시험 A: 1번째 실패 → coder 수정 → 재시험", w, cap)
     return w
 
 def fail_b():
+    w, old, seen = resume("fail-b")
+    cap = {"coder": 2 if FULL else 1, "tester": 4, "analyst": 1, "pm": 2 if FULL else 1}
+    if old:
+        phase("실패 시험 B (이어서)", w, cap, seen=seen)
+        return w
     spec = "median(nums)는 숫자 목록의 중앙값을 돌려준다. 입력 순서는 섞여 있을 수 있고, 입력 목록을 바꾸지 않는다."
     w = seed("fail-b", "median", 'def median(nums):\n    n = len(nums)\n    mid = n // 2\n    if n % 2:\n        return nums[mid]\n    return (nums[mid - 1] + nums[mid]) / 2\n',
              'from median import median\n\ndef test_odd():\n    assert median([9, 1, 5]) == 5\n\ndef test_even():\n    assert median([4, 1, 3, 2]) == 2.5\n\ndef test_not_changed():\n    a = [3, 1, 2]\n    median(a)\n    assert a == [3, 1, 2]\n')
@@ -131,7 +149,7 @@ def fail_b():
         kb("complete", f, "--summary", f"median.py 수정: {fix}. 실행하지 않음")
         old.append(t); tried.append(f"{n}번째 실패({t}) 뒤 수정({f}): {fix}. 다시 시험했지만 test_odd가 또 실패")
     new_card(w, "[median] 테스트 실행 3", "tester", BODY.format(m="median", spec=spec, tried="; ".join(tried)))
-    phase("실패 시험 B: 3번째 실패 → analyst 분석 → 수정 → 재시험", w, {"coder": 2 if FULL else 1, "tester": 4, "analyst": 1, "pm": 2 if FULL else 1}, seen=old)
+    phase("실패 시험 B: 3번째 실패 → analyst 분석 → 수정 → 재시험", w, cap, seen=old)
     return w
 
 def relay(key):   # 생성 프로그램에는 가짜 키만 주고, 무료 Qwen 경로만 최대 5번 전달한다
@@ -179,7 +197,7 @@ def flow(work, *roles):   # 테스트 통과와 함께, 필요한 담당자의 �
 
 def mini_app():
     w = os.path.join(LHR, "mini-app"); os.makedirs(w, exist_ok=True)
-    new_card(w, "[summarize] 구현", "coder", """목적: 텍스트 파일을 한 문장으로 요약하는 CLI 1개
+    if not resume("mini-app")[1]: new_card(w, "[summarize] 구현", "coder", """목적: 텍스트 파일을 한 문장으로 요약하는 CLI 1개
 종류: 구현
 쓰기 범위: summarize.py, prompts/summarize.txt
 관련 파일: 없음
