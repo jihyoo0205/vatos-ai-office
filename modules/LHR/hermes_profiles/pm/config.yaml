@@ -108,10 +108,6 @@ providers:
     api: http://127.0.0.1:8765/anthropic
     transport: anthropic_messages
     key_env: GATEWAY_API_KEY
-  office-gateway-qwen:
-    api: http://127.0.0.1:8765/qwen/v1
-    transport: chat_completions
-    key_env: GATEWAY_API_KEY
 model:
   provider: office-gateway
   default: claude-opus-5-5
@@ -122,7 +118,3 @@ auxiliary:
     enabled: false
   background_review:
     enabled: false
-  compression:
-    provider: office-gateway-qwen
-    model: qwen4:35b-a3b
-    context_length: 65536
