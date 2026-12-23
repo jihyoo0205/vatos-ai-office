@@ -32,3 +32,14 @@ providers:
 model:
   provider: office-gateway
   default: qwen4:35b-a3b
+approvals:
+  mode: manual
+auxiliary:
+  title_generation:
+    enabled: false
+  background_review:
+    enabled: false
+  compression:
+    provider: office-gateway
+    model: qwen4:35b-a3b
+    context_length: 65536
